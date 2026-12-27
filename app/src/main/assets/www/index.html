@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>ABO AGAGA STATR — 3D Football Simulation</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <meta name="theme-color" content="#070f20" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- ====== PES 2019 STYLE MAIN MENU HUB ====== -->
+  <div id="menuScreen" class="screen active">
+    <div class="menu-card">
+      <div class="brand-row">
+        <div class="brand-title">
+          <h1>ABO AGAGA STATR</h1>
+          <span class="brand-tag">PRO EDITION</span>
+        </div>
+        <button id="btnMenuMute" class="icon-btn" title="Toggle Audio">🔊</button>
+      </div>
+
+      <div class="hub-grid">
+        <button class="hub-tile hero" id="tileKickoff">
+          <span class="hub-badge">14 CLUBS</span>
+          <div class="hub-icon">⚽</div>
+          <h3>KICK OFF</h3>
+          <p>مباراة ودية سريعة • اختر فريقك ضد الكمبيوتر (Audi Club ★)</p>
+        </button>
+
+        <button class="hub-tile mgr" id="tileManager">
+          <span class="hub-badge">MASTER LEAGUE</span>
+          <div class="hub-icon">👔</div>
+          <h3>MANAGER CAREER</h3>
+          <p>مهنة مدرب • دوري 14 فريق، ترتيب، ميزانية وسوق انتقالات</p>
+        </button>
+
+        <button class="hub-tile plr" id="tilePlayer">
+          <span class="hub-badge">BECOME A LEGEND</span>
+          <div class="hub-icon">🌟</div>
+          <h3>PLAYER CAREER</h3>
+          <p>مهنة لاعب • أنشئ نجمك وطوّر السرعة وقوة الركل والتقييم</p>
+        </button>
+
+        <button class="hub-tile sqd" id="tileSquads">
+          <span class="hub-badge">RATINGS</span>
+          <div class="hub-icon">📋</div>
+          <h3>CLUBS & RATINGS</h3>
+          <p>الفرق واللاعبين • التقييم والسرعة وقوة التسديد</p>
+        </button>
+
+        <button class="hub-tile set" id="tileSettings">
+          <span class="hub-badge">60 / 30 FPS</span>
+          <div class="hub-icon">⚙️</div>
+          <h3>SETTINGS</h3>
+          <p>الطقس، الكاميرا، الصعوبة، دقة الجرافيك</p>
+        </button>
+      </div>
+
+      <div class="controls-hint" style="text-align:center;">
+        <b>#1 Club:</b> Audi Club (95 OVR) — Strikers <b>Abo Agaga (99)</b> &amp; <b>Afify (98)</b> •
+        <kbd>WASD</kbd> Move • <kbd>J</kbd> Pass • <kbd>K</kbd> Thru • <kbd>L</kbd> Lob • <kbd>U</kbd>/<kbd>Enter</kbd> Shoot (Hold) • <kbd>Shift</kbd> Sprint • <kbd>E</kbd> Press
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== KICK OFF MATCH SETUP ====== -->
+  <div id="kickoffScreen" class="screen">
+    <div class="menu-card">
+      <div class="sub-header">
+        <h2>⚽ KICK OFF</h2>
+        <button class="btn-secondary" data-back="MENU">← MAIN MENU</button>
+      </div>
+
+      <div class="matchup-grid">
+        <div class="team-box">
+          <div class="team-label">HOME (YOU)</div>
+          <div class="team-pick">
+            <div id="homeCrest" class="team-crest"></div>
+            <div class="team-info">
+              <div id="homeName" class="team-name">Audi Club</div>
+              <div id="homeMeta" class="team-meta">Apex Arena • 4-4-2</div>
+              <div id="homeRatings" class="ratings-row"></div>
+            </div>
+            <div class="nav-arrows">
+              <button class="icon-btn" id="homePrev">‹</button>
+              <button class="icon-btn" id="homeNext">›</button>
+            </div>
+          </div>
+          <div id="homeStars" class="pc-mini"></div>
+        </div>
+
+        <div class="vs-badge">VS</div>
+
+        <div class="team-box">
+          <div class="team-label">AWAY (AI)</div>
+          <div class="team-pick">
+            <div id="awayCrest" class="team-crest"></div>
+            <div class="team-info">
+              <div id="awayName" class="team-name">Valeria FC</div>
+              <div id="awayMeta" class="team-meta">Solterra • 4-3-3</div>
+              <div id="awayRatings" class="ratings-row"></div>
+            </div>
+            <div class="nav-arrows">
+              <button class="icon-btn" id="awayPrev">‹</button>
+              <button class="icon-btn" id="awayNext">›</button>
+            </div>
+          </div>
+          <div id="awayStars" class="pc-mini"></div>
+        </div>
+      </div>
+
+      <div class="menu-footer">
+        <div class="controls-hint">
+          <b>Mobile / Touch:</b> Joystick + Buttons • <b>Gamepad:</b> Auto-detected!
+        </div>
+        <button id="btnKickoff" class="btn-primary">PLAY MATCH</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== SETTINGS SCREEN ====== -->
+  <div id="settingsScreen" class="screen">
+    <div class="menu-card">
+      <div class="sub-header">
+        <h2>⚙️ SETTINGS</h2>
+        <button class="btn-secondary" data-back="MENU">← MAIN MENU</button>
+      </div>
+      <div class="settings-grid">
+        <div class="setting-item">
+          <label>Weather &amp; Time</label>
+          <select id="optWeather">
+            <option value="sunny">☀️ Sunny Day</option>
+            <option value="cloudy">☁️ Cloudy</option>
+            <option value="night">🌙 Night Floodlights</option>
+            <option value="rain">🌧️ Rain (Wet Pitch)</option>
+          </select>
+        </div>
+        <div class="setting-item">
+          <label>Camera View</label>
+          <select id="optCamera">
+            <option value="broadcast">Broadcast (Classic)</option>
+            <option value="dynamic">Dynamic Follow</option>
+            <option value="pro">Behind Goal (Pro)</option>
+            <option value="tactical">Tactical Top-Down</option>
+          </select>
+        </div>
+        <div class="setting-item">
+          <label>Difficulty</label>
+          <select id="optDifficulty">
+            <option value="amateur">Amateur</option>
+            <option value="regular" selected>Regular</option>
+            <option value="pro">Professional</option>
+          </select>
+        </div>
+        <div class="setting-item">
+          <label>Match Length</label>
+          <select id="optLength">
+            <option value="2">2 Minutes</option>
+            <option value="3" selected>3 Minutes</option>
+            <option value="5">5 Minutes</option>
+          </select>
+        </div>
+        <div class="setting-item">
+          <label>Frame Rate</label>
+          <select id="optFps">
+            <option value="60" selected>60 FPS (Smooth)</option>
+            <option value="30">30 FPS (Battery Saver)</option>
+          </select>
+        </div>
+        <div class="setting-item">
+          <label>Graphics</label>
+          <select id="optQuality">
+            <option value="high" selected>High (Shadows)</option>
+            <option value="medium">Medium</option>
+            <option value="low">Low (Fast)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== CLUBS & PLAYER RATINGS BROWSER ====== -->
+  <div id="squadsScreen" class="screen">
+    <div class="menu-card">
+      <div class="sub-header">
+        <h2>📋 CLUBS &amp; PLAYER RATINGS</h2>
+        <button class="btn-secondary" data-back="MENU">← MAIN MENU</button>
+      </div>
+      <div id="squadClubPills" class="club-pills"></div>
+      <div id="squadClubHeader" class="career-banner"></div>
+      <div class="scroll-box">
+        <table class="data-table" id="squadTable"></table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== MANAGER CAREER (MASTER LEAGUE) ====== -->
+  <div id="managerScreen" class="screen">
+    <div class="menu-card">
+      <div class="sub-header">
+        <h2>👔 MANAGER CAREER (MASTER LEAGUE)</h2>
+        <button class="btn-secondary" data-back="MENU">← MAIN MENU</button>
+      </div>
+      <div id="managerBody"></div>
+    </div>
+  </div>
+
+  <!-- ====== PLAYER CAREER (BECOME A LEGEND) ====== -->
+  <div id="playerScreen" class="screen">
+    <div class="menu-card">
+      <div class="sub-header">
+        <h2>🌟 PLAYER CAREER (BECOME A LEGEND)</h2>
+        <button class="btn-secondary" data-back="MENU">← MAIN MENU</button>
+      </div>
+      <div id="playerBody"></div>
+    </div>
+  </div>
+
+  <!-- ====== ACTIVE MATCH HUD ====== -->
+  <div id="hud">
+    <div class="scoreboard">
+      <div class="sb-team">
+        <span id="sbHomeSwatch" class="sb-swatch"></span>
+        <span id="sbHomeCode">AUD</span>
+      </div>
+      <div class="sb-score">
+        <span id="hudScoreHome">0</span>
+        <span style="opacity:0.45">-</span>
+        <span id="hudScoreAway">0</span>
+      </div>
+      <div class="sb-team">
+        <span id="sbAwayCode">VAL</span>
+        <span id="sbAwaySwatch" class="sb-swatch"></span>
+      </div>
+      <div class="sb-clock">
+        <span id="hudHalf">1H</span>
+        <span id="hudClock">00:00</span>
+      </div>
+    </div>
+
+    <div class="top-right-tools">
+      <div id="gamepadBadge">🎮 PAD</div>
+      <button id="btnCamToggle" class="tool-btn">CAM</button>
+      <button id="btnHudMute" class="tool-btn">🔊</button>
+      <button id="btnPause" class="tool-btn">⏸</button>
+    </div>
+
+    <div class="player-card">
+      <div class="pc-top">
+        <span id="playerName">#9 ABO AGAGA</span>
+        <span id="playerPos">ST • 99</span>
+      </div>
+      <div class="bar-track"><div id="staminaFill"></div></div>
+      <div id="playerStatsMini" class="pc-mini">SPD 98 • PWR 99</div>
+    </div>
+
+    <div id="powerBarWrap"><div id="powerFill"></div></div>
+
+    <div class="radar-wrap">
+      <canvas id="radarCanvas" width="176" height="106"></canvas>
+    </div>
+
+    <!-- Virtual Joystick (Mobile Landscape & Mouse) -->
+    <div id="joyZone" class="joy-zone">
+      <div id="joyKnob" class="joy-knob"></div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="action-pad">
+      <button id="btnShot" class="act-btn">SHOT<span>HOLD</span></button>
+      <button id="btnPass" class="act-btn">PASS<span>J</span></button>
+      <button id="btnThru" class="act-btn">THRU<span>K</span></button>
+      <button id="btnLob" class="act-btn">LOB<span>L</span></button>
+      <button id="btnPress" class="act-btn">PRESS<span>E</span></button>
+      <button id="btnSprint" class="act-btn">SPRINT</button>
+      <button id="btnSwitch" class="act-btn">SWITCH</button>
+    </div>
+  </div>
+
+  <!-- Broadcast Event Banner -->
+  <div id="eventBanner">
+    <div id="bannerTitle">GOAL!</div>
+    <div id="bannerSub">Audi Club</div>
+  </div>
+
+  <!-- Pause Menu -->
+  <div id="pauseScreen" class="screen">
+    <div class="modal-card">
+      <h2>PAUSED</h2>
+      <div class="settings-grid" style="text-align:left; margin-bottom:14px;">
+        <div class="setting-item">
+          <label>Weather</label>
+          <select id="pauseWeather">
+            <option value="sunny">Sunny</option>
+            <option value="cloudy">Cloudy</option>
+            <option value="night">Night</option>
+            <option value="rain">Rain</option>
+          </select>
+        </div>
+        <div class="setting-item">
+          <label>Camera</label>
+          <select id="pauseCamera">
+            <option value="broadcast">Broadcast</option>
+            <option value="dynamic">Dynamic</option>
+            <option value="pro">Pro</option>
+            <option value="tactical">Tactical</option>
+          </select>
+        </div>
+        <div class="setting-item">
+          <label>FPS Cap</label>
+          <select id="pauseFps">
+            <option value="60">60 FPS</option>
+            <option value="30">30 FPS</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button id="btnResume" class="btn-primary">RESUME</button>
+        <button id="btnRestart" class="btn-secondary">RESTART</button>
+        <button id="btnQuit" class="btn-secondary">MENU</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Full-Time Stats Screen -->
+  <div id="fulltimeScreen" class="screen">
+    <div class="modal-card">
+      <h2>FULL TIME</h2>
+      <div class="ft-score">
+        <span id="ftHomeCrest" style="width:42px;height:42px;"></span>
+        <span id="ftScoreText">0 - 0</span>
+        <span id="ftAwayCrest" style="width:42px;height:42px;"></span>
+      </div>
+      <div id="ftCareerNote" class="pc-mini" style="font-size:12px; color:#facc15; margin-bottom:6px;"></div>
+      <table class="stats-table" id="ftStatsTable"></table>
+      <div class="modal-actions">
+        <button id="btnRematch" class="btn-primary">CONTINUE</button>
+        <button id="btnFtMenu" class="btn-secondary">MAIN MENU</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Offline Three.js + Game Modules -->
+  <script src="lib/three.min.js"></script>
+  <script src="src/data/clubs.js"></script>
+  <script src="src/audio.js"></script>
+  <script src="src/renderer.js"></script>
+  <script src="src/playerMesh.js"></script>
+  <script src="src/physics.js"></script>
+  <script src="src/input.js"></script>
+  <script src="src/ai.js"></script>
+  <script src="src/career.js"></script>
+  <script src="src/game.js"></script>
+  <script>
+    (function () {
+      const game = new window.VF.FootballGame();
+      window.__VF_GAME__ = game;
+      const clubs = window.VF.CLUBS;
+      const $ = (id) => document.getElementById(id);
+
+      function ovrChip(val) {
+        const cls = val >= 90 ? 'gold' : val >= 84 ? 'green' : 'blue';
+        return `<span class="ovr-chip ${cls}">${val}</span>`;
+      }
+
+      function showScreen(id) {
+        document.querySelectorAll('.screen').forEach((s) => s.classList.remove('active'));
+        if (id) $(id).classList.add('active');
+        $('hud').classList.toggle('active', id === 'pauseScreen' || id === null);
+      }
+
+      // Hub navigation
+      $('tileKickoff').onclick = () => { showScreen('kickoffScreen'); renderClubCard('home', game.homeIdx); renderClubCard('away', game.awayIdx); };
+      $('tileSettings').onclick = () => showScreen('settingsScreen');
+      $('tileSquads').onclick = () => { showScreen('squadsScreen'); renderSquadBrowser(0); };
+      $('tileManager').onclick = () => { showScreen('managerScreen'); renderManagerHub('overview'); };
+      $('tilePlayer').onclick = () => { showScreen('playerScreen'); renderPlayerHub('overview'); };
+
+      document.querySelectorAll('[data-back="MENU"]').forEach((b) => {
+        b.onclick = () => showScreen('menuScreen');
+      });
+
+      function renderClubCard(prefix, idx) {
+        const c = clubs[idx];
+        $(prefix + 'Crest').innerHTML = window.VF.buildCrestSVG(c, 54);
+        $(prefix + 'Name').textContent = c.name + (c.id === 'audi' ? ' ★' : '');
+        $(prefix + 'Meta').textContent = `${c.city} • ${c.formation} • OVR ${c.rating.ovr}`;
+        $(prefix + 'Ratings').innerHTML =
+          `<span class="rat-pill">ATT ${c.rating.att}</span>` +
+          `<span class="rat-pill">MID ${c.rating.mid}</span>` +
+          `<span class="rat-pill">DEF ${c.rating.def}</span>`;
+        const stars = c.roster.slice().sort((a, b) => b.ovr - a.ovr).slice(0, 2);
+        $(prefix + 'Stars').textContent = '★ Stars: ' + stars.map(p => `${p.name} (${p.ovr} | SPD ${p.stats.pace} | PWR ${p.stats.power})`).join(' • ');
+      }
+
+      function refreshScoreboardMeta() {
+        const h = game.getClub(0), a = game.getClub(1);
+        $('sbHomeCode').textContent = h.code;
+        $('sbAwayCode').textContent = a.code;
+        $('sbHomeSwatch').style.background = h.primary;
+        $('sbAwaySwatch').style.background = a.primary;
+      }
+
+      const stepClub = (side, delta) => {
+        if (side === 0) {
+          game.homeIdx = (game.homeIdx + delta + clubs.length) % clubs.length;
+          if (game.homeIdx === game.awayIdx) game.homeIdx = (game.homeIdx + delta + clubs.length) % clubs.length;
+          renderClubCard('home', game.homeIdx);
+        } else {
+          game.awayIdx = (game.awayIdx + delta + clubs.length) % clubs.length;
+          if (game.awayIdx === game.homeIdx) game.awayIdx = (game.awayIdx + delta + clubs.length) % clubs.length;
+          renderClubCard('away', game.awayIdx);
+        }
+        game.spawnSquads();
+        game.setupKickoffPositions(0);
+        refreshScoreboardMeta();
+      };
+
+      $('homePrev').onclick = () => stepClub(0, -1);
+      $('homeNext').onclick = () => stepClub(0, 1);
+      $('awayPrev').onclick = () => stepClub(1, -1);
+      $('awayNext').onclick = () => stepClub(1, 1);
+
+      // ---- CLUBS & RATINGS BROWSER ----
+      function renderSquadBrowser(clubIdx) {
+        const pills = clubs.map((c, i) => `<button class="club-pill ${i === clubIdx ? 'active' : ''}" data-cidx="${i}">${c.name}${c.id === 'audi' ? ' ★' : ''}</button>`).join('');
+        $('squadClubPills').innerHTML = pills;
+        $('squadClubPills').querySelectorAll('button').forEach((b) => {
+          b.onclick = () => renderSquadBrowser(Number(b.dataset.cidx));
+        });
+        const c = clubs[clubIdx];
+        $('squadClubHeader').innerHTML = `
+          <div style="display:flex;align-items:center;gap:12px;">
+            <div style="width:46px;height:46px;">${window.VF.buildCrestSVG(c, 46)}</div>
+            <div>
+              <div style="font-size:18px;font-weight:900;">${c.name} ${c.id === 'audi' ? '★ #1 CLUB' : ''}</div>
+              <div style="font-size:11px;color:#cbd5e1;">${c.city} • ${c.formation} • Budget $${c.budget}M</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <span class="rat-pill">OVR ${c.rating.ovr}</span>
+            <span class="rat-pill">ATT ${c.rating.att}</span>
+            <span class="rat-pill">MID ${c.rating.mid}</span>
+            <span class="rat-pill">DEF ${c.rating.def}</span>
+          </div>`;
+
+        const rows = c.roster.slice().sort((a, b) => b.ovr - a.ovr).map(p => `
+          <tr class="${p.isStar ? 'star-row' : ''}">
+            <td>#${p.num} ${p.name} ${p.isStar ? '⭐' : ''} ${p.isCaptain ? '(C)' : ''}</td>
+            <td>${p.pos}</td>
+            <td>${ovrChip(p.ovr)}</td>
+            <td>${p.stats.pace}</td>
+            <td>${p.stats.power}</td>
+            <td>${p.stats.shoot}</td>
+            <td>${p.stats.pass}</td>
+            <td>${p.stats.drib}</td>
+            <td>$${p.value}M</td>
+          </tr>`).join('');
+        $('squadTable').innerHTML = `<thead><tr><th>Player</th><th>Pos</th><th>OVR</th><th>SPD</th><th>PWR</th><th>SHO</th><th>PAS</th><th>DRI</th><th>Value</th></tr></thead><tbody>${rows}</tbody>`;
+      }
+
+      // ---- MANAGER CAREER HUB (MASTER LEAGUE) ----
+      function renderManagerHub(tab) {
+        const cm = game.career;
+        if (!cm.mgr) {
+          const opts = clubs.map((c, i) => `<option value="${i}">${c.name} (OVR ${c.rating.ovr} • $${c.budget}M)</option>`).join('');
+          $('managerBody').innerHTML = `
+            <div class="team-box" style="max-width:520px;margin:0 auto;text-align:center;">
+              <div class="team-label">NEW MASTER LEAGUE</div>
+              <p style="font-size:13px;color:#cbd5e1;margin:4px 0 8px;">اختر ناديك وابدأ رحلة الدوري (14 فريق + ميزانية + سوق انتقالات)</p>
+              <select id="mgrClubSel" style="padding:9px;border-radius:8px;background:#0f172a;color:#fff;border:1px solid rgba(255,255,255,0.2);font-weight:800;">${opts}</select>
+              <div style="margin-top:12px;"><button class="btn-primary" id="btnStartMgr">START CAREER</button></div>
+            </div>`;
+          $('btnStartMgr').onclick = () => { cm.startManagerCareer(Number($('mgrClubSel').value)); renderManagerHub('overview'); };
+          return;
+        }
+
+        const m = cm.mgr;
+        const myClub = clubs[m.clubIdx];
+        const nextMatch = cm.getNextManagerMatch();
+        const table = cm.getSortedTable(m.table);
+        const myRank = table.findIndex(r => r.idx === m.clubIdx) + 1;
+
+        let content = '';
+        if (tab === 'overview') {
+          if (nextMatch) {
+            const h = clubs[nextMatch.homeIdx], a = clubs[nextMatch.awayIdx];
+            content = `
+              <div class="team-box" style="margin-bottom:10px;">
+                <div class="team-label">MATCHWEEK ${m.week + 1} / ${m.schedule.length}</div>
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+                  <div style="display:flex;align-items:center;gap:10px;">${window.VF.buildCrestSVG(h, 40)} <b>${h.name}</b> <span style="color:#facc15;font-weight:900;">VS</span> <b>${a.name}</b> ${window.VF.buildCrestSVG(a, 40)}</div>
+                  <div style="display:flex;gap:8px;">
+                    <button class="btn-primary" id="btnMgrPlay">PLAY MATCH</button>
+                    <button class="btn-secondary" id="btnMgrSim">SIMULATE</button>
+                  </div>
+                </div>
+              </div>
+              ${m.transfers.length ? `<div class="team-box"><div class="team-label">RECENT TRANSFERS</div><div style="font-size:12px;color:#e2e8f0;">${m.transfers.slice(0, 4).join('<br/>')}</div></div>` : ''}`;
+          } else {
+            content = `
+              <div class="team-box" style="text-align:center;">
+                <h3 style="color:#facc15;font-size:22px;">SEASON ${m.season} COMPLETE! — RANK #${myRank}</h3>
+                <p style="font-size:13px;margin:6px 0 12px;">Budget: $${m.budget}M</p>
+                <button class="btn-primary" id="btnNextSeason">START SEASON ${m.season + 1}</button>
+              </div>`;
+          }
+        } else if (tab === 'table') {
+          const rows = table.map((r, i) => `
+            <tr class="${r.idx === m.clubIdx ? 'user-row' : ''}">
+              <td>${i + 1}</td><td>${r.name}</td><td>${r.mp}</td><td>${r.w}</td><td>${r.d}</td><td>${r.l}</td><td>${r.gf - r.ga}</td><td><b>${r.pts}</b></td>
+            </tr>`).join('');
+          content = `<div class="scroll-box"><table class="data-table"><thead><tr><th>#</th><th>Club</th><th>MP</th><th>W</th><th>D</th><th>L</th><th>GD</th><th>PTS</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+        } else if (tab === 'transfers') {
+          const market = [];
+          clubs.forEach((c, ci) => {
+            if (ci === m.clubIdx) return;
+            c.roster.forEach((p, pi) => market.push({ c, ci, p, pi }));
+          });
+          market.sort((a, b) => b.p.ovr - a.p.ovr);
+          const rows = market.slice(0, 35).map(x => `
+            <tr class="${x.p.isStar ? 'star-row' : ''}">
+              <td>${x.p.name} ${x.p.isStar ? '⭐' : ''}</td>
+              <td>${x.c.code}</td>
+              <td>${x.p.pos}</td>
+              <td>${ovrChip(x.p.ovr)}</td>
+              <td>${x.p.stats.pace}</td>
+              <td>${x.p.stats.power}</td>
+              <td>$${x.p.value}M</td>
+              <td><button class="btn-xs" data-buy="${x.ci}:${x.pi}" ${m.budget < x.p.value ? 'disabled' : ''}>SIGN</button></td>
+            </tr>`).join('');
+          content = `<div id="trMsg" class="pc-mini" style="font-size:12px;color:#4ade80;margin-bottom:6px;"></div><div class="scroll-box"><table class="data-table"><thead><tr><th>Player</th><th>Club</th><th>Pos</th><th>OVR</th><th>SPD</th><th>PWR</th><th>Fee</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`;
+        } else {
+          const rows = myClub.roster.slice().sort((a, b) => b.ovr - a.ovr).map(p => `
+            <tr class="${p.isStar ? 'star-row' : ''}">
+              <td>#${p.num} ${p.name} ${p.isStar ? '⭐' : ''}</td><td>${p.pos}</td><td>${ovrChip(p.ovr)}</td><td>${p.stats.pace}</td><td>${p.stats.power}</td><td>${p.stats.shoot}</td><td>${p.stats.pass}</td><td>$${p.value}M</td>
+            </tr>`).join('');
+          content = `<div class="scroll-box"><table class="data-table"><thead><tr><th>Player</th><th>Pos</th><th>OVR</th><th>SPD</th><th>PWR</th><th>SHO</th><th>PAS</th><th>Value</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+        }
+
+        $('managerBody').innerHTML = `
+          <div class="career-banner">
+            <div style="display:flex;align-items:center;gap:12px;">${window.VF.buildCrestSVG(myClub, 46)}<div><div style="font-size:18px;font-weight:900;">${myClub.name}</div><div style="font-size:11px;color:#cbd5e1;">Season ${m.season} • Rank #${myRank} • Budget <b style="color:#4ade80;">$${m.budget}M</b></div></div></div>
+            <button class="btn-secondary" id="btnResetMgr" style="padding:6px 12px;font-size:11px;">NEW CAREER</button>
+          </div>
+          <div class="tab-bar">
+            <button class="tab-btn ${tab === 'overview' ? 'active' : ''}" data-mtab="overview">Next Match</button>
+            <button class="tab-btn ${tab === 'table' ? 'active' : ''}" data-mtab="table">League Table</button>
+            <button class="tab-btn ${tab === 'squad' ? 'active' : ''}" data-mtab="squad">My Squad</button>
+            <button class="tab-btn ${tab === 'transfers' ? 'active' : ''}" data-mtab="transfers">Transfers ($${m.budget}M)</button>
+          </div>
+          ${content}`;
+
+        $('managerBody').querySelectorAll('[data-mtab]').forEach(b => b.onclick = () => renderManagerHub(b.dataset.mtab));
+        $('btnResetMgr').onclick = () => { cm.mgr = null; renderManagerHub('overview'); };
+        if ($('btnMgrPlay')) $('btnMgrPlay').onclick = () => {
+          game.homeIdx = nextMatch.isHome ? nextMatch.homeIdx : nextMatch.awayIdx;
+          game.awayIdx = nextMatch.isHome ? nextMatch.awayIdx : nextMatch.homeIdx;
+          refreshScoreboardMeta();
+          game.startMatch('MANAGER', nextMatch);
+        };
+        if ($('btnMgrSim')) $('btnMgrSim').onclick = () => {
+          const gh = Math.floor(Math.random() * 4) + (nextMatch.homeIdx === 0 ? 2 : 0);
+          const ga = Math.floor(Math.random() * 3) + (nextMatch.awayIdx === 0 ? 2 : 0);
+          cm.finishManagerWeek(gh, ga, nextMatch);
+          renderManagerHub('table');
+        };
+        if ($('btnNextSeason')) $('btnNextSeason').onclick = () => { cm.startNextManagerSeason(); renderManagerHub('overview'); };
+        $('managerBody').querySelectorAll('[data-buy]').forEach(b => {
+          b.onclick = () => {
+            const [ci, pi] = b.dataset.buy.split(':').map(Number);
+            const res = cm.buyPlayer(ci, pi);
+            renderManagerHub('transfers');
+            if ($('trMsg')) $('trMsg').textContent = res.msg;
+          };
+        });
+      }
+
+      // ---- PLAYER CAREER HUB (BECOME A LEGEND) ----
+      function renderPlayerHub(tab) {
+        const cm = game.career;
+        if (!cm.plr) {
+          const opts = clubs.map((c, i) => `<option value="${i}">${c.name} (OVR ${c.rating.ovr})</option>`).join('');
+          $('playerBody').innerHTML = `
+            <div class="team-box" style="max-width:540px;margin:0 auto;">
+              <div class="team-label">CREATE YOUR LEGEND</div>
+              <div class="settings-grid" style="margin-top:8px;">
+                <div class="setting-item"><label>Player Name</label><input id="pcName" value="My Star" style="background:#0f172a;color:#fff;border:1px solid rgba(255,255,255,0.2);padding:6px;border-radius:6px;font-weight:700;"/></div>
+                <div class="setting-item"><label>Position</label><select id="pcPos"><option value="ST">ST (Striker)</option><option value="LW">LW (Winger)</option><option value="RW">RW (Winger)</option><option value="CAM">CAM (Playmaker)</option></select></div>
+                <div class="setting-item"><label>Jersey #</label><input id="pcNum" type="number" value="19" min="2" max="99" style="background:#0f172a;color:#fff;border:1px solid rgba(255,255,255,0.2);padding:6px;border-radius:6px;font-weight:700;"/></div>
+                <div class="setting-item"><label>Starting Club</label><select id="pcClub">${opts}</select></div>
+              </div>
+              <div style="text-align:center;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:10px;">
+                <button class="btn-primary" id="btnStartPlr">START LEGEND</button>
+                <button class="btn-secondary" id="btnPickAgaga">PLAY AS ABO AGAGA (99)</button>
+                <button class="btn-secondary" id="btnPickAfify">PLAY AS AFIFY (98)</button>
+              </div>
+            </div>`;
+          $('btnStartPlr').onclick = () => {
+            cm.startPlayerCareer({ name: $('pcName').value.trim() || 'My Star', pos: $('pcPos').value, num: $('pcNum').value, clubIdx: Number($('pcClub').value) });
+            renderPlayerHub('overview');
+          };
+          $('btnPickAgaga').onclick = () => {
+            cm.startPlayerCareer({ name: 'Abo Agaga', pos: 'ST', num: 9, clubIdx: 0, presetStar: clubs[0].roster[9] });
+            renderPlayerHub('overview');
+          };
+          $('btnPickAfify').onclick = () => {
+            cm.startPlayerCareer({ name: 'Afify', pos: 'ST', num: 10, clubIdx: 0, presetStar: clubs[0].roster[10] });
+            renderPlayerHub('overview');
+          };
+          return;
+        }
+
+        const p = cm.plr;
+        const myClub = clubs[p.clubIdx];
+        const nextMatch = cm.getNextPlayerMatch();
+
+        let content = '';
+        if (tab === 'overview') {
+          const offerHtml = p.pendingOffer ? `
+            <div class="team-box" style="border-color:#facc15;margin-bottom:10px;">
+              <div class="team-label" style="color:#facc15;">TRANSFER OFFER!</div>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+                <b>${p.pendingOffer.msg}</b>
+                <button class="btn-primary" id="btnAcceptOffer">SIGN FOR AUDI CLUB</button>
+              </div>
+            </div>` : '';
+          content = `
+            ${offerHtml}
+            ${nextMatch ? `
+              <div class="team-box" style="margin-bottom:10px;">
+                <div class="team-label">NEXT FIXTURE — WEEK ${p.week + 1} / ${p.schedule.length}</div>
+                <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+                  <div><b>${clubs[nextMatch.homeIdx].name}</b> <span style="color:#facc15;">VS</span> <b>${clubs[nextMatch.awayIdx].name}</b></div>
+                  <button class="btn-primary" id="btnPlrPlay">PLAY AS #${p.num} ${p.name.toUpperCase()}</button>
+                </div>
+              </div>` : `<div class="team-box" style="text-align:center;"><h3 style="color:#facc15;">SEASON ${p.season} DONE!</h3><button class="btn-primary" id="btnPlrNextSeason" style="margin-top:10px;">NEXT SEASON</button></div>`}
+            <div class="upgrade-grid">
+              <div class="upgrade-card"><span>Matches</span><b>${p.matches}</b></div>
+              <div class="upgrade-card"><span>Goals</span><b style="color:#4ade80;">${p.goals}</b></div>
+              <div class="upgrade-card"><span>Avg Rating</span><b style="color:#facc15;">${p.avgRating}</b></div>
+              <div class="upgrade-card"><span>Level / XP</span><b>Lv ${p.level} (${p.xp}/250)</b></div>
+            </div>`;
+        } else {
+          const statNames = [['pace', 'Speed (السرعة)'], ['power', 'Kick Power (قوة الركل)'], ['shoot', 'Shooting'], ['drib', 'Dribbling'], ['pass', 'Passing'], ['def', 'Defense']];
+          content = `
+            <div style="font-size:13px;margin-bottom:8px;">Skill Points Available: <b style="color:#facc15;font-size:16px;">${p.skillPoints}</b></div>
+            <div class="upgrade-grid">
+              ${statNames.map(([k, lbl]) => `
+                <div class="upgrade-card">
+                  <div><div style="font-size:10px;color:#94a3b8;">${lbl}</div><div style="font-size:20px;font-weight:900;">${p.stats[k]}</div></div>
+                  <button class="btn-xs" data-up="${k}" ${p.skillPoints <= 0 || p.stats[k] >= 99 ? 'disabled' : ''}>+2</button>
+                </div>`).join('')}
+            </div>`;
+        }
+
+        $('playerBody').innerHTML = `
+          <div class="career-banner">
+            <div style="display:flex;align-items:center;gap:12px;">${window.VF.buildCrestSVG(myClub, 46)}<div><div style="font-size:18px;font-weight:900;">#${p.num} ${p.name} ${ovrChip(p.ovr)}</div><div style="font-size:11px;color:#cbd5e1;">${p.pos} • ${myClub.name} • SPD ${p.stats.pace} • PWR ${p.stats.power}</div></div></div>
+            <button class="btn-secondary" id="btnResetPlr" style="padding:6px 12px;font-size:11px;">NEW PLAYER</button>
+          </div>
+          <div class="tab-bar">
+            <button class="tab-btn ${tab === 'overview' ? 'active' : ''}" data-ptab="overview">Career Hub</button>
+            <button class="tab-btn ${tab === 'upgrade' ? 'active' : ''}" data-ptab="upgrade">Train &amp; Upgrade (${p.skillPoints})</button>
+          </div>
+          ${content}`;
+
+        $('playerBody').querySelectorAll('[data-ptab]').forEach(b => b.onclick = () => renderPlayerHub(b.dataset.ptab));
+        $('btnResetPlr').onclick = () => { cm.plr = null; renderPlayerHub('overview'); };
+        if ($('btnPlrPlay')) $('btnPlrPlay').onclick = () => {
+          game.homeIdx = nextMatch.isHome ? nextMatch.homeIdx : nextMatch.awayIdx;
+          game.awayIdx = nextMatch.isHome ? nextMatch.awayIdx : nextMatch.homeIdx;
+          refreshScoreboardMeta();
+          game.startMatch('PLAYER', nextMatch);
+        };
+        if ($('btnAcceptOffer')) $('btnAcceptOffer').onclick = () => { cm.acceptTransferOffer(); renderPlayerHub('overview'); };
+        if ($('btnPlrNextSeason')) $('btnPlrNextSeason').onclick = () => { cm.startNextPlayerSeason(); renderPlayerHub('overview'); };
+        $('playerBody').querySelectorAll('[data-up]').forEach(b => {
+          b.onclick = () => { cm.upgradeStat(b.dataset.up); renderPlayerHub('upgrade'); };
+        });
+      }
+
+      // ---- SETTINGS BINDINGS ----
+      $('optWeather').onchange = (e) => { game.weather = e.target.value; game.renderer.setWeather(game.weather); game.ball.setWeather(game.weather); $('pauseWeather').value = game.weather; };
+      $('optCamera').onchange = (e) => { game.cameraMode = e.target.value; game.renderer.setCameraMode(game.cameraMode); $('pauseCamera').value = game.cameraMode; };
+      $('optDifficulty').onchange = (e) => { game.difficulty = e.target.value; };
+      $('optLength').onchange = (e) => { game.matchMinutes = Number(e.target.value); };
+      $('optFps').onchange = (e) => { game.fpsCap = Number(e.target.value); $('pauseFps').value = String(game.fpsCap); };
+      $('optQuality').onchange = (e) => { game.quality = e.target.value; game.renderer.setQuality(game.quality); };
+      $('pauseWeather').onchange = (e) => { game.weather = e.target.value; $('optWeather').value = game.weather; game.renderer.setWeather(game.weather); game.ball.setWeather(game.weather); };
+      $('pauseCamera').onchange = (e) => { game.cameraMode = e.target.value; $('optCamera').value = game.cameraMode; game.renderer.setCameraMode(game.cameraMode); };
+      $('pauseFps').onchange = (e) => { game.fpsCap = Number(e.target.value); $('optFps').value = String(game.fpsCap); };
+
+      let muted = false;
+      const toggleMute = () => { muted = !muted; window.VF.Audio.setMuted(muted); $('btnMenuMute').textContent = muted ? '🔇' : '🔊'; $('btnHudMute').textContent = muted ? '🔇' : '🔊'; };
+      $('btnMenuMute').onclick = toggleMute;
+      $('btnHudMute').onclick = toggleMute;
+
+      $('btnCamToggle').onclick = () => {
+        const modes = ['broadcast', 'dynamic', 'pro', 'tactical'];
+        const next = modes[(modes.indexOf(game.cameraMode) + 1) % modes.length];
+        game.cameraMode = next; $('optCamera').value = next; $('pauseCamera').value = next;
+        game.renderer.setCameraMode(next);
+        game.showBanner('CAMERA', next.toUpperCase(), 0.9);
+      };
+
+      $('btnKickoff').onclick = () => { refreshScoreboardMeta(); game.startMatch('FRIENDLY'); };
+      $('btnPause').onclick = () => game.togglePause();
+      $('btnResume').onclick = () => game.togglePause();
+      $('btnRestart').onclick = () => game.startMatch(game.activeMode, game.careerMatchInfo);
+      $('btnQuit').onclick = () => game.returnToMenu();
+      $('btnRematch').onclick = () => {
+        if (game.activeMode === 'MANAGER') { showScreen('managerScreen'); renderManagerHub('table'); }
+        else if (game.activeMode === 'PLAYER') { showScreen('playerScreen'); renderPlayerHub('overview'); }
+        else game.startMatch('FRIENDLY');
+      };
+      $('btnFtMenu').onclick = () => game.returnToMenu();
+
+      game.onUIStateChange = (mode) => {
+        if (mode === 'MENU') showScreen('menuScreen');
+        else if (mode === 'PAUSED') showScreen('pauseScreen');
+        else if (mode === 'PLAYING') showScreen(null);
+        else if (mode === 'FULLTIME') {
+          showScreen('fulltimeScreen');
+          const h = game.getClub(0), a = game.getClub(1);
+          $('ftHomeCrest').innerHTML = window.VF.buildCrestSVG(h, 42);
+          $('ftAwayCrest').innerHTML = window.VF.buildCrestSVG(a, 42);
+          $('ftScoreText').textContent = `${game.score[0]} - ${game.score[1]}`;
+          let note = '';
+          if (game.activeMode === 'MANAGER' && game.careerMatchInfo) {
+            const gh = game.careerMatchInfo.isHome ? game.score[0] : game.score[1];
+            const ga = game.careerMatchInfo.isHome ? game.score[1] : game.score[0];
+            game.career.finishManagerWeek(gh, ga, game.careerMatchInfo);
+            note = `League updated! Budget: $${game.career.mgr.budget}M`;
+          } else if (game.activeMode === 'PLAYER' && game.careerMatchInfo) {
+            const gh = game.careerMatchInfo.isHome ? game.score[0] : game.score[1];
+            const ga = game.careerMatchInfo.isHome ? game.score[1] : game.score[0];
+            const res = game.career.finishPlayerWeek(gh, ga, game.careerMatchInfo, game.userPlayerGoals, game.stats.shots[0], game.stats.passes[0]);
+            note = res ? `Rating: ${res.rating} • +${res.gainedXP} XP ${res.leveledUp ? '• LEVEL UP! +2 Skill Points' : ''}` : '';
+          }
+          $('ftCareerNote').textContent = note;
+          const totalPoss = game.stats.possTime[0] + game.stats.possTime[1];
+          const p0 = Math.round((game.stats.possTime[0] / totalPoss) * 100);
+          const rows = [
+            [`${p0}%`, 'Possession', `${100 - p0}%`],
+            [game.stats.shots[0], 'Shots', game.stats.shots[1]],
+            [game.stats.onTarget[0], 'On Target', game.stats.onTarget[1]],
+            [game.stats.passes[0], 'Passes', game.stats.passes[1]],
+            [game.stats.tackles[0], 'Tackles', game.stats.tackles[1]],
+            [game.stats.corners[0], 'Corners', game.stats.corners[1]]
+          ];
+          $('ftStatsTable').innerHTML = rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
+        }
+      };
+
+      game.input.attachTouchControls($('joyZone'), $('joyKnob'), {
+        pass: $('btnPass'), thru: $('btnThru'), lob: $('btnLob'),
+        shot: $('btnShot'), press: $('btnPress'), sprint: $('btnSprint'), switchBtn: $('btnSwitch')
+      });
+
+      if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+    })();
+  </script>
+</body>
+</html>

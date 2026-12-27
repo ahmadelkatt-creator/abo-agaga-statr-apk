@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b1930"/>
+      <stop offset="100%" stop-color="#15803d"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="108" fill="url(#bg)"/>
+  <circle cx="256" cy="222" r="118" fill="#f8fafc" stroke="#facc15" stroke-width="14"/>
+  <polygon points="256,162 308,200 288,262 224,262 204,200" fill="#0f172a"/>
+  <line x1="256" y1="162" x2="256" y2="108" stroke="#0f172a" stroke-width="10"/>
+  <line x1="308" y1="200" x2="362" y2="180" stroke="#0f172a" stroke-width="10"/>
+  <line x1="204" y1="200" x2="150" y2="180" stroke="#0f172a" stroke-width="10"/>
+  <line x1="224" y1="262" x2="190" y2="316" stroke="#0f172a" stroke-width="10"/>
+  <line x1="288" y1="262" x2="322" y2="316" stroke="#0f172a" stroke-width="10"/>
+  <text x="256" y="425" text-anchor="middle" font-family="system-ui,Segoe UI,Arial,sans-serif" font-weight="900" font-size="44" letter-spacing="2" fill="#facc15">AGAGA STATR</text>
+</svg>
